@@ -1,5 +1,6 @@
 import { DEFAULT_META_PIXEL_ID } from './metaConfig';
 import { newEventId, readCookie, sendCapi, type CapiEventName, type CapiUser } from './metaCapi';
+import { gaEvent, gaEventOnce } from './ga';
 
 type FbqStub = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;
@@ -133,6 +134,7 @@ export const trackViewContent = (content_name: string) => {
 
 /** Patient form opened. Once per session. */
 export const trackInitiateCheckout = (content_name: string) => {
+  gaEventOnce('form_start', 'form_start', { form_name: content_name });
   if (!initialized) return;
   try {
     if (sessionStorage.getItem(INITIATE_CHECKOUT_KEY)) return;
@@ -152,6 +154,8 @@ export const trackInitiateCheckout = (content_name: string) => {
  * being counted twice. User data goes to CAPI only (hashed server-side), never to fbq.
  */
 export const trackLead = (content_name: string, eventID: string, user?: CapiUser) => {
+  // GA4 gets no personal data; one generate_lead per submission id.
+  gaEventOnce(`generate_lead:${eventID}`, 'generate_lead', { form_name: content_name });
   if (!initialized) return;
   try {
     if (sessionStorage.getItem(LEAD_FIRED_KEY) === eventID) return;
@@ -164,7 +168,9 @@ export const trackLead = (content_name: string, eventID: string, user?: CapiUser
   queueCapi('Lead', eventID, { customData: params, user });
 };
 
-export const trackCustom = (eventName: string, data?: PixelEventData) =>
+export const trackCustom = (eventName: string, data?: PixelEventData) => {
+  gaEvent(eventName.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase(), data ?? {});
   fbq('trackCustom', eventName, data ?? {});
+};
 
 export { newEventId };
