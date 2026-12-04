@@ -36,7 +36,10 @@ import {
   isValidPhoneForCountry,
   nationalPrefixOf,
   phoneInsertOverflows,
+  validatePhone,
 } from './phoneLimits';
+import { validateEmail } from './emailValidation';
+import { emailErrorMessage, phoneErrorMessage } from './validationMessages';
 import { PatientPrimaryButton } from './PatientTunnelShared';
 import { useLanguage } from './i18n';
 import { newEventId, trackCustom, trackInitiateCheckout, trackLead } from '../utils/metaPixel';
@@ -149,6 +152,8 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<PatientForm1Data>(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  /** Email errors show once the visitor has left the field (not while first typing). */
+  const [emailTouched, setEmailTouched] = useState(false);
   const [phoneDialCode, setPhoneDialCode] = useState('');
   const phoneInputRef = useRef<PhoneInputRefType>(null);
   /** Mirror of the selected phone country for the native listener (fallback if the ref lacks `state`). */
@@ -291,13 +296,30 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
       : phoneDigits;
   // Same rule as the typing cap (phoneLimits): a real number of the selected country, with its
   // dial code, and no more national digits than that country's mobiles/landlines have.
-  const isPhoneValid =
+  const isPhoneShapeValid =
     nationalPhoneDigits.length > 0 &&
     !!phoneDialCode &&
     phoneDigits.startsWith(phoneDialCode) &&
     !isNationalNumberTooLong(nationalPhoneDigits, form.telephoneIso2) &&
     isValidPhoneForCountry(form.telephone, form.telephoneIso2.toUpperCase());
+  // On top of the shape: not a placeholder (06 12 34 56 78…) or premium-rate / voicemail line.
+  const phoneCheck = validatePhone(form.telephone, form.telephoneIso2.toUpperCase());
+  const isPhoneValid = isPhoneShapeValid && phoneCheck.ok;
   const showPhoneError = nationalPhoneDigits.length > 0 && !isPhoneValid;
+  const invalidForCountry =
+    lang === 'fr'
+      ? 'Numéro invalide pour le pays sélectionné'
+      : lang === 'en'
+      ? 'Invalid number for the selected country'
+      : 'Número inválido para el país seleccionado';
+  const phoneErrorText = !isPhoneShapeValid
+    ? invalidForCountry
+    : phoneErrorMessage(phoneCheck, lang, { missing: invalidForCountry, invalid: invalidForCountry }) ??
+      invalidForCountry;
+
+  const emailCheck = validateEmail(form.email);
+  const emailErrorText =
+    emailTouched && form.email.trim() ? emailErrorMessage(emailCheck, lang) : null;
 
   const canGoNext = useMemo(() => {
     if (step === 1) return form.interventionRealisee && form.typesIntervention.length > 0;
@@ -308,7 +330,7 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
       return (
         form.nom.trim() &&
         form.prenom.trim() &&
-        /\S+@\S+\.\S+/.test(form.email) &&
+        emailCheck.ok &&
         isPhoneValid &&
         form.ville.trim() &&
         form.codePostal.trim() &&
@@ -339,7 +361,8 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
         ? 'Patient Tunnel – Form 1 (EN)'
         : 'Patient Tunnel – Form 1 (ES)';
     const leadEventId = newEventId();
-    const submittedForm = form;
+    // Lowercase email domain before it reaches the webhook, Meta and Form 2.
+    const submittedForm = emailCheck.ok ? { ...form, email: emailCheck.email } : form;
     const phoneDigitsForLead = submittedForm.telephone.replace(/\D/g, '');
     void submitPatientForm1ToWebhook(submittedForm, { source }).then((ok) => {
       if (!ok) return;
@@ -353,7 +376,7 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
         country: submittedForm.paysIso2 || submittedForm.telephoneIso2,
       });
     });
-    onSubmit(form);
+    onSubmit(submittedForm);
     onClose();
   };
 
@@ -518,6 +541,8 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
                             type="email"
                             value={form.email}
                             onChange={(v) => setForm(c => ({ ...c, email: v }))}
+                            onBlur={() => setEmailTouched(true)}
+                            error={emailErrorText}
                           />
                         </motion.div>
                         <motion.div variants={staggerItem} className="min-w-0" style={{ position: 'relative', zIndex: 20 }}>
@@ -564,7 +589,7 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
                             </div>
                             {showPhoneError && (
                               <span className="mt-1 mb-3 block text-xs font-medium leading-relaxed text-red-500 ml-1">
-                                {lang === 'fr' ? 'Numéro invalide pour le pays sélectionné' : lang === 'en' ? 'Invalid number for the selected country' : 'Número inválido para el país seleccionado'}
+                                {phoneErrorText}
                               </span>
                             )}
                           </label>
@@ -840,7 +865,24 @@ function SelectButton({ label, selected, onClick, multi = false, large = false }
   );
 }
 
-function ModernInput({ label, value, onChange, type = 'text', className = '' }: { label: string, value: string, onChange: (v: string) => void, type?: string, className?: string }) {
+function ModernInput({
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  type = 'text',
+  className = '',
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  onBlur?: () => void;
+  /** Message shown under the field (and red border) when set. */
+  error?: string | null;
+  type?: string;
+  className?: string;
+}) {
   return (
     <label className={`block space-y-2 ${className}`}>
       <span className="text-[0.6rem] font-bold tracking-[0.2em] text-cherry/50 uppercase ml-1">
@@ -851,8 +893,17 @@ function ModernInput({ label, value, onChange, type = 'text', className = '' }: 
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-2xl border border-cherry/10 bg-white/40 px-5 py-3.5 text-base font-medium text-cherry outline-none transition-all placeholder:text-cherry/30 focus:border-cherry focus:bg-white/80 focus:shadow-inner"
+        onBlur={onBlur}
+        aria-invalid={error ? true : undefined}
+        className={`w-full rounded-2xl border bg-white/40 px-5 py-3.5 text-base font-medium text-cherry outline-none transition-all placeholder:text-cherry/30 focus:border-cherry focus:bg-white/80 focus:shadow-inner ${
+          error ? 'border-red-500' : 'border-cherry/10'
+        }`}
       />
+      {error && (
+        <span role="alert" className="mt-1 block text-xs font-medium leading-relaxed text-red-500 ml-1">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

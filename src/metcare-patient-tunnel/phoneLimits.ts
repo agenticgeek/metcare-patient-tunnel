@@ -11,7 +11,7 @@
  * (10 typed digits) or +33 6 12 34 56 78 (9 national digits), and nothing longer.
  */
 import { Metadata } from "libphonenumber-js/core";
-import { getCountryCallingCode, isValidPhoneNumber, type CountryCode } from "libphonenumber-js/max";
+import { getCountryCallingCode, isValidPhoneNumber, parsePhoneNumber, type CountryCode } from "libphonenumber-js/max";
 import metadata from "libphonenumber-js/metadata.max.json";
 
 // libphonenumber-js ships these members at runtime but leaves them out of its
@@ -145,5 +145,50 @@ export function isValidPhoneForCountry(value: string | undefined, iso: string | 
       : !!iso && isValidPhoneNumber(v, iso as CountryCode);
   } catch {
     return false;
+  }
+}
+
+export type PhoneCheck =
+  | { ok: true; e164: string }
+  | { ok: false; reason: "missing" | "invalid" | "type" | "fake" };
+
+/** Lines nobody can call back on: premium-rate, pagers, voicemail-only. */
+const REJECTED_TYPES = new Set(["PREMIUM_RATE", "PAGER", "VOICEMAIL"]);
+
+const SEQUENCES = ["0123456789", "1234567890", "9876543210", "0987654321"];
+
+/**
+ * Placeholder numbers that still pass the numbering plan, e.g. +33 6 11 11 11 11
+ * or +33 6 12 34 56 78: every digit after the first is the same, or the rest
+ * is one straight ascending / descending run.
+ */
+function looksFake(nationalNumber: string): boolean {
+  const rest = nationalNumber.slice(1);
+  if (rest.length < 6) return false;
+  if (/^(\d)\1+$/.test(nationalNumber) || /^(\d)\1+$/.test(rest)) return true;
+  return SEQUENCES.some((s) => s.includes(rest));
+}
+
+/**
+ * Strong submit-time check: a real, correctly sized number for the country,
+ * of a type that can be called (mobile, landline, VoIP…), and not an obvious
+ * placeholder. `value` may be E.164 ("+33612345678") or national when `iso` is given.
+ */
+export function validatePhone(value: string | undefined, iso: string | undefined): PhoneCheck {
+  const v = (value ?? "").trim();
+  if (!v.replace(/\D/g, "")) return { ok: false, reason: "missing" };
+  try {
+    const parsed = v.startsWith("+")
+      ? parsePhoneNumber(v)
+      : iso
+        ? parsePhoneNumber(v, iso as CountryCode)
+        : undefined;
+    if (!parsed || !parsed.isValid()) return { ok: false, reason: "invalid" };
+    const type = parsed.getType();
+    if (type && REJECTED_TYPES.has(type)) return { ok: false, reason: "type" };
+    if (looksFake(parsed.nationalNumber)) return { ok: false, reason: "fake" };
+    return { ok: true, e164: parsed.number };
+  } catch {
+    return { ok: false, reason: "invalid" };
   }
 }
