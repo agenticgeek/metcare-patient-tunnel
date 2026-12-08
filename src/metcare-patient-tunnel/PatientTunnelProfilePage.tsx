@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, ChevronLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import metcareLogo from '../../assets/Sigle_Fond_BeigeS_HD.svg';
@@ -21,6 +21,7 @@ import { PatientPrimaryButton, PatientTunnelDecor } from './PatientTunnelShared'
 import { useLanguage } from './i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import { trackCustom, trackViewContent } from '../utils/metaPixel';
+import { scrollPageToTop } from '../lenisControl';
 
 const initialForm: PatientForm2Data = {
   ville1: '',
@@ -100,6 +101,11 @@ export default function PatientTunnelProfilePage() {
   const [form, setForm] = useState<PatientForm2Data>(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [done, setDone] = useState(false);
+
+  // Each new step (and the thank-you screen) starts at the top of the page.
+  useLayoutEffect(() => {
+    scrollPageToTop();
+  }, [step, done]);
 
   // Meta Pixel: Track ViewContent on page load
   useMemo(() => {

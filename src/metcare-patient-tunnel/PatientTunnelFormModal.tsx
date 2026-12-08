@@ -150,6 +150,8 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
   const { lang } = useLanguage();
   const copy = patientCopy[lang].form1;
   const [step, setStep] = useState(1);
+  // Scroll area of the steps: reset to the top on each step change.
+  const stepScrollRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<PatientForm1Data>(initialForm);
   const [submitted, setSubmitted] = useState(false);
   /** Email errors show once the visitor has left the field (not while first typing). */
@@ -456,10 +458,15 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
                 className="flex flex-col flex-1 min-h-0 overflow-hidden"
               >
                 <div
+                  ref={stepScrollRef}
                   data-lenis-prevent
                   className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto [overscroll-behavior:contain] px-6 py-8 md:px-10 no-scrollbar"
                 >
-                <AnimatePresence mode="wait">
+                <AnimatePresence
+                  mode="wait"
+                  // The next step mounts after the exit animation: start it at the top.
+                  onExitComplete={() => stepScrollRef.current?.scrollTo({ top: 0 })}
+                >
                   <motion.div
                     key={step}
                     variants={staggerContainer}
