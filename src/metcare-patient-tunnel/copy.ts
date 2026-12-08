@@ -32,10 +32,10 @@ export const getPatientForm1InterventionOptions = (lang: 'fr' | 'en' | 'es') =>
 
 export const getPatientForm1TypeOptions = (lang: 'fr' | 'en' | 'es') =>
   lang === 'fr'
-    ? ['Liposuccion', 'BBL', 'Augmentation mammaire', 'Lifting cervico-facial', 'Autre'] as const
+    ? ['Liposuccion', 'BBL', 'Augmentation mammaire', 'Lifting cervico-facial', 'Lifting du corps', 'Chirurgie du visage', 'Autre'] as const
     : lang === 'en'
-    ? ['Liposuction', 'BBL', 'Breast Augmentation', 'Face Lift', 'Other'] as const
-    : ['Liposucción', 'BBL', 'Aumento de senos', 'Lifting cervicofacial', 'Otro'] as const;
+    ? ['Liposuction', 'BBL', 'Breast Augmentation', 'Face Lift', 'Body Lift', 'Facial Surgery', 'Other'] as const
+    : ['Liposucción', 'BBL', 'Aumento de senos', 'Lifting cervicofacial', 'Lifting corporal', 'Cirugía facial', 'Otro'] as const;
 
 export const getPatientForm1AideOptions = (lang: 'fr' | 'en' | 'es') =>
   lang === 'fr'
@@ -195,7 +195,7 @@ export const patientCopy = {
       },
     },
     form1: {
-      title: 'Parlons de votre situation',
+      title: 'Félicitations pour votre projet esthétique, parlons de votre situation',
       intro:
         'En quelques secondes, expliquez-nous votre situation. Cela nous permet de vous orienter rapidement et de vous proposer un accompagnement adapté.',
       submit: 'Je rentre en contact avec METCARE',
@@ -360,7 +360,7 @@ export const patientCopy = {
       },
     },
     form1: {
-      title: 'Let\'s talk about your situation',
+      title: 'Congratulations on your aesthetic project, let\'s talk about your situation',
       intro:
         'In a few seconds, explain your situation to us. This allows us to orient you quickly and offer you an adapted accompaniment.',
       submit: 'I get in touch with METCARE',
@@ -525,7 +525,7 @@ export const patientCopy = {
       },
     },
     form1: {
-      title: 'Hablemos de tu situación',
+      title: 'Felicidades por tu proyecto estético, hablemos de tu situación',
       intro:
         'En unos segundos, explícanos tu situación. Esto nos permite orientarte rápidamente y ofrecerte un acompañamiento adaptado.',
       submit: 'Me pongo en contacto con METCARE',

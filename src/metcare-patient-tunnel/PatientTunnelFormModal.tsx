@@ -446,7 +446,7 @@ export default function PatientTunnelFormModal({ isOpen, onClose, onSubmit, sour
                   key={step}
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="text-2xl font-semibold text-cherry md:text-3xl"
+                  className="pr-10 text-xl font-semibold leading-snug text-cherry sm:text-2xl md:pr-0 md:text-3xl"
                 >
                   {steps[step - 1].title}
                 </motion.h2>
