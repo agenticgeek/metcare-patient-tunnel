@@ -1,12 +1,11 @@
 import { motion } from 'motion/react';
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, ArrowRight, ChevronLeft, CalendarDays } from 'lucide-react';
+import { CheckCircle2, ChevronLeft } from 'lucide-react';
 import { patientCopy } from './copy';
 import './patientTunnel.css';
 import { PATIENT_TUNNEL_ROUTES } from './routes';
-import { PatientPrimaryButton, PatientTunnelDecor } from './PatientTunnelShared';
-import BookingCalendarModal from './BookingCalendarModal';
+import { PatientTunnelDecor } from './PatientTunnelShared';
+import BookingCalendar from './BookingCalendar';
 import { useLanguage } from './i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -44,13 +43,9 @@ export default function PatientTunnelTransitionPage() {
   const navigate = useNavigate();
   const { lang } = useLanguage();
   const c = patientCopy[lang].transition;
-  const [showBooking, setShowBooking] = useState(false);
-
-  const bookLabel =
-    lang === 'fr' ? 'Prendre rendez-vous' : lang === 'en' ? 'Book an appointment' : 'Reservar cita';
 
   return (
-    <div className="patient-tunnel-root relative flex min-h-screen flex-col items-center justify-center px-5 py-24 md:px-10 overflow-hidden">
+    <div className="patient-tunnel-root relative flex min-h-screen flex-col items-center justify-center px-3 py-24 sm:px-5 md:px-10 overflow-hidden">
       <PatientTunnelDecor />
       <LanguageSwitcher />
       <FloatingBubbles />
@@ -59,7 +54,7 @@ export default function PatientTunnelTransitionPage() {
         initial={{ opacity: 0, scale: 0.9, y: 30, filter: 'blur(10px)' }}
         animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="patient-tunnel-glass max-w-2xl rounded-[3rem] border border-white/20 p-10 text-center shadow-[0_32px_128px_-16px_rgba(43,21,23,0.15)] md:p-16"
+        className="patient-tunnel-glass w-full max-w-2xl rounded-[3rem] border border-white/20 px-4 py-10 text-center sm:p-10 shadow-[0_32px_128px_-16px_rgba(43,21,23,0.15)] md:p-16"
       >
         <motion.div
           initial={{ scale: 0, rotate: -10 }}
@@ -95,71 +90,13 @@ export default function PatientTunnelTransitionPage() {
           ))}
         </div>
 
-        <p className="mb-10 text-base font-semibold italic text-cherry/50">
-          {c.bodyOutro}
-        </p>
+        <div className="mb-8 mt-10 h-[1px] w-24 bg-cherry/10 mx-auto" />
 
-        <div className="mb-8 h-[1px] w-24 bg-cherry/10 mx-auto" />
-
-        <div className="space-y-8">
-          <div className="space-y-3">
-            <p className="mb-4 text-sm font-light leading-relaxed text-cherry/70 md:text-base">
-              {c.promptIntro}
-            </p>
-            <div className="space-y-2.5 text-left">
-              {c.promptItems.map((item, i) => (
-                <motion.div
-                  key={item}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.7 + i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center gap-4 rounded-2xl border border-cherry/8 bg-beige/30 px-5 py-3"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cherry/15 text-[0.6rem] font-bold text-cherry">
-                    {i + 1}
-                  </span>
-                  <span className="text-sm font-medium text-cherry/75">{item}</span>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-           
-           <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
-              <PatientPrimaryButton
-                onClick={() => navigate(PATIENT_TUNNEL_ROUTES.profile)}
-                className="!px-12 !py-5 !text-lg shadow-2xl shadow-cherry/20"
-              >
-                {c.cta}
-                <ArrowRight className="h-5 w-5 ml-2" />
-              </PatientPrimaryButton>
-
-              <PatientPrimaryButton
-                variant="outline"
-                onClick={() => setShowBooking(true)}
-                className="!px-10 !py-5 !text-lg"
-              >
-                <CalendarDays className="h-5 w-5 mr-2" />
-                {bookLabel}
-              </PatientPrimaryButton>
-           </div>
-
-           <button
-             onClick={() => navigate(PATIENT_TUNNEL_ROUTES.home)}
-             className="group mx-auto flex items-center justify-center gap-2 text-sm font-bold tracking-[0.2em] text-cherry/40 transition-colors hover:text-cherry"
-           >
-             {c.skip}
-             <motion.span
-               animate={{ x: [0, 4, 0] }}
-               transition={{ repeat: Infinity, duration: 2 }}
-             >
-               →
-             </motion.span>
-           </button>
-           
-           <p className="text-[0.65rem] font-medium tracking-[0.2em] text-cherry/30 uppercase italic">
-             {c.notice}
-           </p>
-        </div>
+        {/* Booking straight after form 1: the calendar is shown, no extra click. */}
+        <h2 className="mb-6 font-heading text-xl font-semibold text-cherry sm:text-2xl md:text-3xl">
+          {c.bookTitle}
+        </h2>
+        <BookingCalendar title={c.bookTitle} />
       </motion.div>
       
       <button
@@ -169,12 +106,6 @@ export default function PatientTunnelTransitionPage() {
         <ChevronLeft className="h-5 w-5 transition-transform group-hover:-translate-x-1" />
         {c.backHome}
       </button>
-
-      <BookingCalendarModal
-        isOpen={showBooking}
-        onClose={() => setShowBooking(false)}
-        lang={lang}
-      />
     </div>
   );
 }

@@ -32,10 +32,10 @@ export const getPatientForm1InterventionOptions = (lang: 'fr' | 'en' | 'es') =>
 
 export const getPatientForm1TypeOptions = (lang: 'fr' | 'en' | 'es') =>
   lang === 'fr'
-    ? ['Liposuccion', 'BBL', 'Augmentation mammaire', 'Lifting cervico-facial', 'Autre'] as const
+    ? ['Liposuccion', 'BBL', 'Augmentation mammaire', 'Lifting cervico-facial', 'Lifting du corps', 'Chirurgie du visage', 'Autre'] as const
     : lang === 'en'
-    ? ['Liposuction', 'BBL', 'Breast Augmentation', 'Face Lift', 'Other'] as const
-    : ['Liposucción', 'BBL', 'Aumento de senos', 'Lifting cervicofacial', 'Otro'] as const;
+    ? ['Liposuction', 'BBL', 'Breast Augmentation', 'Face Lift', 'Body Lift', 'Facial Surgery', 'Other'] as const
+    : ['Liposucción', 'BBL', 'Aumento de senos', 'Lifting cervicofacial', 'Lifting corporal', 'Cirugía facial', 'Otro'] as const;
 
 export const getPatientForm1AideOptions = (lang: 'fr' | 'en' | 'es') =>
   lang === 'fr'
@@ -195,7 +195,7 @@ export const patientCopy = {
       },
     },
     form1: {
-      title: 'Parlons de votre situation',
+      title: 'Félicitations pour votre projet esthétique, parlons de votre situation',
       intro:
         'En quelques secondes, expliquez-nous votre situation. Cela nous permet de vous orienter rapidement et de vous proposer un accompagnement adapté.',
       submit: 'Je rentre en contact avec METCARE',
@@ -217,12 +217,7 @@ export const patientCopy = {
       title: 'Votre demande a bien été prise en compte',
       bodyIntro: 'Merci pour votre confiance. Vous allez recevoir :',
       bodyItems: ['Votre guide patient', 'Les premières informations', 'Un retour rapide de notre équipe'],
-      bodyOutro: 'Avant cela...',
-      promptIntro: 'Prenez 1 minute pour nous en dire un peu plus. Cela nous permet de :',
-      promptItems: ['Mieux comprendre votre situation', 'Adapter nos recommandations', 'Vous orienter avec précision'],
-      notice: 'Ce formulaire est facultatif. Mais il nous permet de vous accompagner avec précision.',
-      cta: 'Je complète mon profil',
-      skip: 'Passer cette étape',
+      bookTitle: 'Réservez votre rendez-vous',
       backHome: 'Retour',
     },
     form2: {
@@ -360,7 +355,7 @@ export const patientCopy = {
       },
     },
     form1: {
-      title: 'Let\'s talk about your situation',
+      title: 'Congratulations on your aesthetic project, let\'s talk about your situation',
       intro:
         'In a few seconds, explain your situation to us. This allows us to orient you quickly and offer you an adapted accompaniment.',
       submit: 'I get in touch with METCARE',
@@ -382,12 +377,7 @@ export const patientCopy = {
       title: 'Your request has been successfully taken into account',
       bodyIntro: 'Thank you for your trust. You will receive:',
       bodyItems: ['Your patient guide', 'The first information', 'A quick follow-up from our team'],
-      bodyOutro: 'Before that...',
-      promptIntro: 'Take 1 minute to tell us a bit more. This allows us to:',
-      promptItems: ['Better understand your situation', 'Adapt our recommendations', 'Orient you with precision'],
-      notice: 'This form is optional. But it allows us to accompany you with precision.',
-      cta: 'I complete my profile',
-      skip: 'Skip this step',
+      bookTitle: 'Book your appointment',
       backHome: 'Back',
     },
     form2: {
@@ -525,7 +515,7 @@ export const patientCopy = {
       },
     },
     form1: {
-      title: 'Hablemos de tu situación',
+      title: 'Felicidades por tu proyecto estético, hablemos de tu situación',
       intro:
         'En unos segundos, explícanos tu situación. Esto nos permite orientarte rápidamente y ofrecerte un acompañamiento adaptado.',
       submit: 'Me pongo en contacto con METCARE',
@@ -547,12 +537,7 @@ export const patientCopy = {
       title: 'Tu solicitud ha sido recibida correctamente',
       bodyIntro: 'Gracias por tu confianza. Recibirás:',
       bodyItems: ['Tu guía del paciente', 'La información inicial', 'Un seguimiento rápido de nuestro equipo'],
-      bodyOutro: 'Antes de eso...',
-      promptIntro: 'Dedica 1 minuto para contarnos un poco más. Esto nos permite:',
-      promptItems: ['Entender mejor tu situación', 'Adaptar nuestras recomendaciones', 'Orientarte con precisión'],
-      notice: 'Este formulario es opcional. Pero nos permite acompañarte con precisión.',
-      cta: 'Completo mi perfil',
-      skip: 'Saltar este paso',
+      bookTitle: 'Reserva tu cita',
       backHome: 'Atrás',
     },
     form2: {

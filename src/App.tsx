@@ -6,6 +6,7 @@ import PatientTunnelProfilePage from './metcare-patient-tunnel/PatientTunnelProf
 import PatientTunnelTransitionPage from './metcare-patient-tunnel/PatientTunnelTransitionPage';
 import { LanguageProvider } from './metcare-patient-tunnel/i18n';
 import MetaPixelRouteTracker from './utils/MetaPixelRouteTracker';
+import ScrollToTopOnRouteChange from './ScrollToTopOnRouteChange';
 
 function AppRoutes() {
   return (
@@ -54,6 +55,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTopOnRouteChange />
       <MetaPixelRouteTracker />
       <AppRoutes />
     </BrowserRouter>
