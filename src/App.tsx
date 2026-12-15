@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import faviconLogo from '../assets/Sigle_Fond_BeigeS_HD.svg';
 import PatientTunnelPage from './metcare-patient-tunnel/PatientTunnelPage';
-import PatientTunnelProfilePage from './metcare-patient-tunnel/PatientTunnelProfilePage';
-import PatientTunnelTransitionPage from './metcare-patient-tunnel/PatientTunnelTransitionPage';
+import { MetconnectRedirect } from './metcare-patient-tunnel/metconnect';
 import { LanguageProvider } from './metcare-patient-tunnel/i18n';
 import MetaPixelRouteTracker from './utils/MetaPixelRouteTracker';
 import ScrollToTopOnRouteChange from './ScrollToTopOnRouteChange';
@@ -14,8 +13,9 @@ function AppRoutes() {
       <Routes>
         
         <Route path="/" element={<PatientTunnelPage />} />
-        <Route path="/demande" element={<PatientTunnelTransitionPage />} />
-        <Route path="/profil" element={<PatientTunnelProfilePage />} />
+        {/* The form and the booking calendar moved to METCARE® CONNECT: old links land there. */}
+        <Route path="/demande" element={<MetconnectRedirect cta="demande" />} />
+        <Route path="/profil" element={<MetconnectRedirect cta="profil" />} />
         <Route path="/landingpage2" element={<Navigate to="/" replace />} />
         <Route path="/landingpage2/demande" element={<Navigate to="/demande" replace />} />
         <Route path="/landingpage2/profil" element={<Navigate to="/profil" replace />} />
