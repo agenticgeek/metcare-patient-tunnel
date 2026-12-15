@@ -92,7 +92,7 @@ export const patientCopy = {
       body:
         "Changer. Se transformer. Se retrouver. Mais une fois l'intervention passée c'est souvent là que tout commence.\nLe corps change.\nLes sensations évoluent. Les émotions aussi.\nEt beaucoup de patientes se retrouvent seules face à cette étape.\nChez METCARE®, nous avons fait de cette phase une priorité.",
       ctaEchange: 'Je bénéficie de mon échange offert',
-      ctaGuide: 'Je reçois mon guide patient',
+      ctaGuide: 'Trouver un expert et télécharger mon guide gratuit',
       ctaExpert: 'Trouver un expert du péri-opératoire dans ma région',
     },
     sections: {
@@ -252,7 +252,7 @@ export const patientCopy = {
       body:
         "To change. To transform. To find themselves. But once the intervention is over that's often where it all begins.\nThe body changes.\nSensations evolve. Emotions too.\nAnd many patients find themselves alone facing this stage.\nAt METCARE®, we have made this phase a priority.",
       ctaEchange: 'I benefit from my offered exchange',
-      ctaGuide: 'I receive my patient guide',
+      ctaGuide: 'Find an expert and download my guide for free',
       ctaExpert: 'Find a peri-operative expert in my region',
     },
     sections: {
@@ -412,7 +412,7 @@ export const patientCopy = {
       body:
         "Cambiar. Transformarte. Redescubrirte. Pero una vez que la intervención ha pasado, es a menudo cuando todo comienza.\nTu cuerpo cambia.\nLas sensaciones evolucionan. Las emociones también.\nY muchas pacientes se encuentran solas frente a esta etapa.\nEn METCARE®, hemos hecho que esta fase sea una prioridad.",
       ctaEchange: 'Me beneficio de mi intercambio gratuito',
-      ctaGuide: 'Recibo mi guía del paciente',
+      ctaGuide: 'Encontrar un experto y descargar mi guía gratis',
       ctaExpert: 'Encontrar un experto perioperatorio en mi región',
     },
     sections: {

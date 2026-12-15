@@ -33,9 +33,12 @@ export function PatientPrimaryButton({
   variant = 'solid',
   type = 'button',
   disabled = false,
+  href,
 }: {
   children: ReactNode;
   onClick?: () => void;
+  /** Renders a link (same look) instead of a button. */
+  href?: string;
   className?: string;
   variant?: 'solid' | 'outline';
   type?: 'button' | 'submit';
@@ -57,6 +60,20 @@ export function PatientPrimaryButton({
     );
   }
   
+  if (href) {
+    return (
+      <motion.a
+        href={href}
+        onClick={onClick}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+        className={`patient-tunnel-shimmer overflow-hidden rounded-none border-0 bg-cherry text-snow hover:bg-cherry/92 ${base} ${className}`}
+      >
+        {children}
+      </motion.a>
+    );
+  }
+
   return (
     <motion.button
       type={type}

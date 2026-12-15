@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useEffect, useState, useMemo, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import metcareLogo from '../../assets/Sigle_Fond_BeigeS_HD.svg';
 import heroImage from '../../assets/image1.jpg';
 import repereSectionImage from '../../assets/image2.JPG';
@@ -11,12 +11,11 @@ import solutionCardImage2 from '../../assets/2.jpg';
 import solutionCardImage3 from '../../assets/3.jpg';
 import signatureRecoveryImage from '../../assets/coffret 2.png';
 import safetyPatientLogo from '../../assets/Safety patient Blanc .png';
-import { patientCopy, type PatientForm1Data } from './copy';
-import PatientTunnelFormModal from './PatientTunnelFormModal';
+import { patientCopy } from './copy';
+import { metconnectUrl } from './metconnect';
 import './patientTunnel.css';
 import { PATIENT_TUNNEL_ROUTES } from './routes';
-import { PATIENT_TUNNEL_STORAGE_KEYS } from './storageKeys';
-import { PATIENT_TUNNEL_CTA_SOURCES, type PatientTunnelCtaSource, type PatientTunnelCtaSourceId } from './ctaSources';
+import { PATIENT_TUNNEL_CTA_SOURCES, type PatientTunnelCtaSourceId } from './ctaSources';
 import {
   PatientPrimaryButton,
   PatientSection,
@@ -158,10 +157,7 @@ function HeroBodyText({ body, ctaLabel, onCtaClick }: { body: string; ctaLabel?:
 }
 
 export default function PatientTunnelPage() {
-  const navigate = useNavigate();
   const { lang } = useLanguage();
-  const [showForm, setShowForm] = useState(false);
-  const [activeCta, setActiveCta] = useState<PatientTunnelCtaSource>();
 
   const { scrollYProgress } = useScroll();
   const parcoursX = useTransform(scrollYProgress, [0.4, 0.8], [100, -100]);
@@ -175,17 +171,12 @@ export default function PatientTunnelPage() {
     trackViewContent(lang === 'fr' ? 'Landing – Patient Tunnel (FR)' : lang === 'en' ? 'Landing – Patient Tunnel (EN)' : 'Landing – Patient Tunnel (ES)');
   }, [c.meta.title, lang]);
 
-  const openForm = (cta: PatientTunnelCtaSourceId, label?: string) => {
-    const source = { id: cta, label: label ?? PATIENT_TUNNEL_CTA_SOURCES[cta].label };
-    trackCustom('CTAClick', { cta: source.label, ctaId: cta, page: 'patient_tunnel_landing' });
-    setActiveCta(source);
-    setShowForm(true);
-  };
-
-  const handleForm1 = (data: PatientForm1Data) => {
-    sessionStorage.setItem(PATIENT_TUNNEL_STORAGE_KEYS.form1, JSON.stringify(data));
-    if (activeCta) sessionStorage.setItem(PATIENT_TUNNEL_STORAGE_KEYS.ctaSource, JSON.stringify(activeCta));
-    navigate(PATIENT_TUNNEL_ROUTES.transition);
+  /** Every CTA leads to METCARE® CONNECT (the tunnel has no form or calendar of its own any more). */
+  const trackCta = (cta: PatientTunnelCtaSourceId) =>
+    trackCustom('CTAClick', { cta: PATIENT_TUNNEL_CTA_SOURCES[cta].label, ctaId: cta, page: 'patient_tunnel_landing', destination: 'metconnect' });
+  const goToMetconnect = (cta: PatientTunnelCtaSourceId) => {
+    trackCta(cta);
+    window.location.assign(metconnectUrl(lang, cta));
   };
 
   return (
@@ -194,13 +185,6 @@ export default function PatientTunnelPage() {
       {/* Desktop / tablet: separate language switcher in top-right */}
       <LanguageSwitcher />
       <MouseSpotlight />
-
-      <PatientTunnelFormModal
-        isOpen={showForm}
-        onClose={() => setShowForm(false)}
-        onSubmit={handleForm1}
-        source={activeCta}
-      />
 
       <motion.nav
         initial={{ y: -20, opacity: 0 }}
@@ -266,7 +250,7 @@ export default function PatientTunnelPage() {
                 variants={fadeUp}
                 className="mb-10 max-w-xl text-base font-light leading-relaxed text-cherry/70 text-justify whitespace-pre-line md:mb-14 md:text-lg lg:text-xl"
               >
-                <HeroBodyText body={c.hero.body} ctaLabel={c.hero.ctaExpert} onCtaClick={() => openForm('expert_peri_operatoire')} />
+                <HeroBodyText body={c.hero.body} ctaLabel={c.hero.ctaExpert} onCtaClick={() => goToMetconnect('expert_peri_operatoire')} />
               </motion.div>
 
               {/* Image for Mobile (only visible on small/medium screens, hidden on lg) */}
@@ -287,7 +271,11 @@ export default function PatientTunnelPage() {
               </motion.div>
 
               <motion.div variants={fadeUp} className="mb-4 mt-2 flex flex-col items-start gap-8 sm:flex-row sm:items-center md:mb-6">
-                <PatientPrimaryButton onClick={() => openForm('guide_patient')} className="px-12! py-5! text-lg! rounded-full! shadow-2xl shadow-cherry/25 group overflow-hidden">
+                <PatientPrimaryButton
+                  href={metconnectUrl(lang, 'guide_patient')}
+                  onClick={() => trackCta('guide_patient')}
+                  className="px-12! py-5! text-lg! rounded-full! shadow-2xl shadow-cherry/25 group overflow-hidden"
+                >
                   <span className="relative z-10">{c.hero.ctaGuide}</span>
                 </PatientPrimaryButton>
               </motion.div>
@@ -610,7 +598,7 @@ export default function PatientTunnelPage() {
                 </div>
 
                 <PatientPrimaryButton
-                  onClick={() => openForm('echange_offert', c.sections.echange.cta)}
+                  onClick={() => goToMetconnect('echange_offert')}
                   className="w-full! px-12! py-6! text-lg! rounded-full! shadow-2xl shadow-cherry/20 hover:scale-105 transition-transform"
                 >
                   {c.sections.echange.cta}
@@ -678,7 +666,7 @@ export default function PatientTunnelPage() {
             imageAlt={lang === 'fr' ? 'Réseau international d\'experts METCARE' : lang === 'en' ? 'METCARE international expert network' : 'Red internacional de expertos METCARE'}
             accent
             ctaLabel={lang === 'fr' ? 'Prendre contact avec un expert proche de chez moi' : lang === 'en' ? 'Get in touch with an expert near me' : 'Contactar con un experto cerca de mí'}
-            onCtaClick={() => openForm('opportunite_card')}
+            onCtaClick={() => goToMetconnect('opportunite_card')}
           />
           <SolutionCard
             label={lang === 'fr' ? "Le protocole d'excellence" : lang === 'en' ? "The excellence protocol" : "El protocolo de excelencia"}
